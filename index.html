@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Making your first Phaser 3 Game - Part 1</title>
+    <script src="//cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.js"></script>
+    <!-- sweetalert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style type="text/css">
+        body {
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="teste" style="width: 100%; background-color: blueviolet; height: 400px;">
+
+    </div>
+    <script type="text/javascript">
+        const isMobile = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768;
+
+        if (isMobile) {
+            var config = {
+                type: Phaser.AUTO,
+                parent: "teste",
+                width: 1000,
+                height: 400,
+                physics: {
+                    default: 'arcade',
+                    arcade: {
+                        gravity: { y: 0 },
+                        debug: false
+                    }
+                },
+                scene: {
+                    preload: preload,
+                    create: create,
+                    update: update
+                }
+            }
+        } else if (!isMobile) {
+            var config = {
+                type: Phaser.AUTO,
+                parent: "teste",
+                scale: {
+                    // O modo RESIZE faz o canvas se ajustar ao tamanho da div parent
+                    mode: Phaser.Scale.RESIZE,
+                    width: '100%',
+                    height: '100%'
+                },
+                physics: {
+                    default: 'arcade',
+                    arcade: {
+                        gravity: { y: 0 },
+                        debug: false
+                    }
+                },
+                scene: {
+                    preload: preload,
+                    create: create,
+                    update: update
+                }
+            }
+        }
+
+        var game = new Phaser.Game(config);
+
+        function preload() {
+            this.load.image('sky', 'assets/cenario.png');
+            this.load.image('ground', 'assets/platform.png');
+            this.load.image('star', 'assets/item.png');
+            this.load.image('bomb', 'assets/bomb.png');
+            this.load.spritesheet('dude',
+                'assets/dude.png',
+                { frameWidth: 32, frameHeight: 48 }
+            );
+            this.load.image('robo', 'assets/Robo.png')
+        }
+
+        function create() {
+            let bg = this.add.image(this.cameras.main.centerX, this.cameras.main.centerY, 'sky');
+
+            let scaleX = this.cameras.main.width / bg.width;
+            let scaleY = this.cameras.main.height / bg.height;
+            let scale = Math.max(scaleX, scaleY); // Usa o maior valor para garantir que não fiquem bordas vazias
+
+            bg.setScale(scale).setScrollFactor(0);
+
+
+            if (isMobile) {
+                let robo = this.physics.add.sprite(100, 100, 'robo').setInteractive();
+                let star = this.physics.add.sprite(900, 300, 'star');
+                let star2 = this.physics.add.sprite(900, 100, 'star');
+                let star3 = this.physics.add.sprite(900, 200, 'star');
+
+                star.name = "baixo";
+                star2.name = "alto";
+                star3.name = "meio";
+
+                this.input.setDraggable(robo);
+
+                this.input.on("drag", (pointer, gameObject, dragX, dragY) => {
+                    gameObject.x = dragX;
+                    gameObject.y = dragY;
+                })
+
+                this.input.on('dragend', (pointer, gameObject) => {
+                    gameObject.clearTint(); // Volta ao normal ao soltar
+                });
+
+                // Configura a reação da "colisão"
+                this.physics.add.overlap(robo, [star, star2, star3], (obj1, obj2) => {
+
+
+                    switch (obj2.name) {
+                        case "alto":
+                            star2.disableBody(true, true);
+                            Swal.fire({
+                                title: "Alto",
+                                icon: "error",
+                                draggable: true
+                            });
+                            break
+                        case "meio":
+                            star3.disableBody(true, true);
+                            Swal.fire({
+                                title: "Errou Corno !",
+                                icon: "error",
+                                draggable: true
+                            });
+                            break
+                        case "baixo":
+                            star.disableBody(true, true);
+                            Swal.fire({
+                                title: "Baixo",
+                                icon: "success",
+                                draggable: true
+                            });
+                            break
+                        default:
+                            console.log("Fim da colisão")
+
+                    }
+
+
+
+                    console.log("Colidiu enquanto arrastava!");
+                });
+            } else if (!isMobile) {
+                let robo = this.physics.add.sprite(100, 100, 'robo').setInteractive();
+                let star = this.physics.add.sprite(2000, 300, 'star');
+                let star2 = this.physics.add.sprite(2000, 100, 'star');
+                let star3 = this.physics.add.sprite(2000, 200, 'star');
+
+                star.name = "baixo";
+                star2.name = "alto";
+                star3.name = "meio";
+
+                this.input.setDraggable(robo);
+
+                this.input.on("drag", (pointer, gameObject, dragX, dragY) => {
+                    gameObject.x = dragX;
+                    gameObject.y = dragY;
+                })
+
+                this.input.on('dragend', (pointer, gameObject) => {
+                    gameObject.clearTint(); // Volta ao normal ao soltar
+                });
+
+                // Configura a reação da "colisão"
+                this.physics.add.overlap(robo, [star, star2, star3], (obj1, obj2) => {
+
+
+                    switch (obj2.name) {
+                        case "alto":
+                            star2.disableBody(true, true);
+                            Swal.fire({
+                                title: "Alto",
+                                icon: "success",
+                                draggable: true
+                            });
+                            break
+                        case "meio":
+                            star3.disableBody(true, true);
+                            Swal.fire({
+                                title: "Não aprendeu ainda esquisito !",
+                                icon: "success",
+                                draggable: true
+                            });
+                            break
+                        case "baixo":
+                            star.disableBody(true, true);
+                            Swal.fire({
+                                title: "Baixo",
+                                icon: "success",
+                                draggable: true
+                            });
+                            break
+                        default:
+                            console.log("Fim da colisão")
+
+                    }
+
+
+
+                    console.log("Colidiu enquanto arrastava!");
+                });
+            }
+
+        }
+
+        function update() {
+        }
+
+    </script>
+
+</body>
+
+</html>
